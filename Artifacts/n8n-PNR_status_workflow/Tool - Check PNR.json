@@ -1,0 +1,179 @@
+{
+  "name": "Tool - Check PNR",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "tracking_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1f3d8bc9-bc7e-40cf-a66c-715bc2a804ec",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7ZUWPwBq3d3iaVHQ",
+          "mode": "list",
+          "cachedResultName": "pnr_tracker",
+          "cachedResultUrl": "/projects/dpx9q6ihRCJuBE7g/datatables/7ZUWPwBq3d3iaVHQ"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tracking_id",
+              "keyValue": "={{ $json.tracking_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cbf0d27f-e17f-4a49-85fa-48f0e6e5b3c6",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://irctc-indian-railway-pnr-status.p.rapidapi.com/getPNRStatus/' + $json.pnr }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "irctc-indian-railway-pnr-status.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2cdf9fec-c128-48e6-baf6-3c3d5d091cb2",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MWaNanvOKkBdeNha",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "02eb4d13-c3c1-4c53-963e-b09418b5824b",
+              "name": "tracking_id",
+              "value": "={{ $('When Executed by Another Workflow').item.json.tracking_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b90234d9-649d-42dc-9929-0939df8b5dcf",
+              "name": "previous_status",
+              "value": "={{ $('Get row(s)').first().json.last_status }}",
+              "type": "string"
+            },
+            {
+              "id": "a41a0c3b-9d46-40fd-8398-4ebb43d760ca",
+              "name": "current_status",
+              "value": "={{ $json.data.passengerList[0].currentStatus }}/{{ $json.data.passengerList[0].currentBerthNo }}",
+              "type": "string"
+            },
+            {
+              "id": "c5d64982-e7fe-4f4e-8337-c0879d8c31e9",
+              "name": "success",
+              "value": "={{ $json.success === true }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "46497bd7-a6a4-40bb-a8d8-e9361c71357d",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "109edcfb-4927-4c45-a27d-38898940e50b",
+  "meta": {
+    "instanceId": "37421f5007ccc8729c64291b8fe092fdb0d15b91e055a4e7311ce6b8411e1183"
+  },
+  "nodeGroups": [],
+  "id": "Yml7V7GwpQZSlzQV",
+  "tags": []
+}

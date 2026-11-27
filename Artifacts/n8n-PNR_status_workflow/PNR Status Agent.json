@@ -1,0 +1,293 @@
+{
+  "name": "PNR Status Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "28d84468-3166-4444-8601-bf8bb8e45e25",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Run the scheduled status check for tracking_id ticket_01 (triggered at {{ $json.timestamp }}).",
+        "options": {
+          "systemMessage": "Check the booking with tracking_id ticket_01 using the Check PNR tool.\n\nIf the lookup fails, success is not true, or current_status is empty, stop.\nIf previous_status is empty, save current_status as the baseline and send a Telegram message.\nIf previous_status equals current_status, or If the status changed, send one Telegram update using the exact old and new statuses from the tool result.\nSave the new status only after the Telegram tool succeeds.\nNever invent a status. Never include the full PNR or passenger names in a prompt or message."
+        }
+      },
+      "id": "db8bf1b9-1280-4324-b865-9e06a639cffa",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3.8-27b",
+        "options": {
+          "maxTokensToSample": 800,
+          "temperature": 0.7
+        }
+      },
+      "id": "413a1e60-e1e0-42f6-baa0-752b8e80ca41",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        128
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "GFRqwwoKma8vdSs5",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Check the current status for a tracking ID and return only the status summary",
+        "workflowId": {
+          "__rl": true,
+          "value": "Yml7V7GwpQZSlzQV",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Yml7V7GwpQZSlzQV",
+          "cachedResultName": "Tool - Check PNR"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tracking_id": "=ticket_01"
+          },
+          "matchingColumns": [
+            "tracking_id"
+          ],
+          "schema": [
+            {
+              "id": "tracking_id",
+              "displayName": "tracking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "e8f8dd9c-75c6-4429-b59b-4c38643cd99d",
+      "name": "Call 'Tool - Check PNR'",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Send a Telegram notification for a confirmed status change",
+        "workflowId": {
+          "__rl": true,
+          "value": "IdxAFUn5SM13fUnL",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/IdxAFUn5SM13fUnL",
+          "cachedResultName": "Tool - Send Telegram Update"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tracking_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tracking_id', 'The tracking ID that was checked') }}",
+            "previous_status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('previous_status', 'The previous status exactly as returned by the Check PNR tool (empty if none)') }}",
+            "new_status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('new_status', 'The current status exactly as returned by the Check PNR tool') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tracking_id",
+              "displayName": "tracking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "previous_status",
+              "displayName": "previous_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "new_status",
+              "displayName": "new_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "48c1d989-f30a-4342-8634-61fb7d14af28",
+      "name": "Call 'Tool - Send Telegram Update'",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Save a successfully checked status for a tracking ID",
+        "workflowId": {
+          "__rl": true,
+          "value": "Jm4L1EjAehKh2OEB",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Jm4L1EjAehKh2OEB",
+          "cachedResultName": "Tool - Save PNR Status"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tracking_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tracking_id', 'The tracking ID that was checked') }}",
+            "new_status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('new_status', 'The current status exactly as returned by the Check PNR tool') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tracking_id",
+              "displayName": "tracking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "new_status",
+              "displayName": "new_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "62ff80f3-1ae1-405c-8b3e-1bf77a2e45fb",
+      "name": "Call 'Tool - Save PNR Status'",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Tool - Check PNR'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Tool - Send Telegram Update'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Tool - Save PNR Status'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "caa22a23-ea71-4592-a869-39fcf4d67e4d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "37421f5007ccc8729c64291b8fe092fdb0d15b91e055a4e7311ce6b8411e1183"
+  },
+  "nodeGroups": [],
+  "id": "mCNM1IoFDAmYfGmU",
+  "tags": []
+}

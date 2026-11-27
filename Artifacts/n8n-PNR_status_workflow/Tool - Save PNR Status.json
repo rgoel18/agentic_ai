@@ -1,0 +1,133 @@
+{
+  "name": "Tool - Save PNR Status",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "tracking_id"
+            },
+            {
+              "name": "new_status"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "438843e1-7de1-4dc7-968c-5d2cd534e9fa",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7ZUWPwBq3d3iaVHQ",
+          "mode": "list",
+          "cachedResultName": "pnr_tracker",
+          "cachedResultUrl": "/projects/dpx9q6ihRCJuBE7g/datatables/7ZUWPwBq3d3iaVHQ"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tracking_id",
+              "keyValue": "={{ $json.tracking_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "last_status": "={{ $json.new_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tracking_id",
+              "displayName": "tracking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "pnr",
+              "displayName": "pnr",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "telegram_chat_id",
+              "displayName": "telegram_chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_status",
+              "displayName": "last_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b0e1efcd-823a-4d97-b2ef-e6ea432c3236",
+      "name": "Update row(s)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "303492d0-2f7f-49f8-a625-ac9cdd5f966f",
+  "meta": {
+    "instanceId": "37421f5007ccc8729c64291b8fe092fdb0d15b91e055a4e7311ce6b8411e1183"
+  },
+  "nodeGroups": [],
+  "id": "Jm4L1EjAehKh2OEB",
+  "tags": []
+}

@@ -1,0 +1,118 @@
+{
+  "name": "Tool - Send Telegram Update",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "tracking_id"
+            },
+            {
+              "name": "previous_status"
+            },
+            {
+              "name": "new_status"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4d6cc0dd-2c94-491a-9e93-0daac4a736ab",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7ZUWPwBq3d3iaVHQ",
+          "mode": "list",
+          "cachedResultName": "pnr_tracker",
+          "cachedResultUrl": "/projects/dpx9q6ihRCJuBE7g/datatables/7ZUWPwBq3d3iaVHQ"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tracking_id",
+              "keyValue": "={{ $json.tracking_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1d7984f6-7984-4e33-9972-d6f280649e8a",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "chatId": "8468418304",
+        "text": "=PNR ending 4018 DEL to JAIS changed from {{ $('When Executed by Another Workflow').item.json.previous_status }} to {{ $('When Executed by Another Workflow').item.json.new_status }}. Check the official railway enquiry for details.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "626c2038-1893-4b21-9ecf-c8bc259900ee",
+      "name": "Send a text message",
+      "webhookId": "23a7c270-c14a-4bcc-802a-ea8fd6694f6f",
+      "credentials": {
+        "telegramApi": {
+          "id": "zY6TXhQzxsvBUZTC",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "201599b5-2e33-4b47-ad26-70ebb08951ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "37421f5007ccc8729c64291b8fe092fdb0d15b91e055a4e7311ce6b8411e1183"
+  },
+  "nodeGroups": [],
+  "id": "IdxAFUn5SM13fUnL",
+  "tags": []
+}
